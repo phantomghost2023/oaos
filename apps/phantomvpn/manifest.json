@@ -1,0 +1,16 @@
+{
+  "name": "Phantomvpn",
+  "package": "phantomvp.app",
+  "version": "1.0.0",
+  "description": "VPN",
+  "category": "Tools",
+  "permissions": [],
+  "features": [
+    "material_ui",
+    "dark_theme",
+    "settings",
+    "about",
+    "network",
+    "location"
+  ]
+}

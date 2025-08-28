@@ -1,0 +1,40 @@
+[Unit]
+Description=Open Android OS ART Integration Service
+Documentation=man:art_integration(8)
+After=network.target local-fs.target security_manager.service
+Wants=security_manager.service privacy_manager.service
+Before=multi-user.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/art_integration
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=5
+User=root
+Group=root
+
+# Security settings
+NoNewPrivileges=false
+PrivateTmp=true
+ProtectSystem=false
+ProtectHome=true
+ReadWritePaths=/var/run/oaos /var/lib/oaos /var/cache/oaos /data /system
+CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_SETUID CAP_SETGID CAP_SYS_ADMIN CAP_KILL CAP_NET_ADMIN
+
+# Resource limits
+LimitNOFILE=65536
+LimitNPROC=8192
+MemoryMax=2G
+
+# Environment
+Environment=ANDROID_DATA=/data
+Environment=ANDROID_ROOT=/system
+Environment=ANDROID_RUNTIME_ROOT=/apex/com.android.runtime
+Environment=ANDROID_TZDATA_ROOT=/apex/com.android.tzdata
+Environment=BOOTCLASSPATH=/system/framework/core-oj.jar:/system/framework/core-libart.jar
+Environment=OAOS_ART_CONFIG=/etc/oaos/compatibility/art.conf
+
+[Install]
+WantedBy=multi-user.target
+Alias=oaos-art.service

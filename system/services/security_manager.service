@@ -1,0 +1,36 @@
+[Unit]
+Description=Open Android OS Security Manager
+Documentation=man:security_manager(8)
+After=network.target local-fs.target
+Wants=network.target
+Before=multi-user.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/security_manager
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=5
+User=root
+Group=root
+
+# Security settings
+NoNewPrivileges=false
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/run/oaos /var/lib/oaos /etc/oaos
+CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_SETUID CAP_SETGID CAP_SYS_ADMIN CAP_MAC_ADMIN
+
+# Resource limits
+LimitNOFILE=65536
+LimitNPROC=4096
+MemoryMax=512M
+
+# Environment
+Environment=OAOS_SECURITY_CONFIG=/etc/oaos/security/security.conf
+Environment=OAOS_MALWARE_DB=/var/lib/oaos/security/malware_signatures.db
+
+[Install]
+WantedBy=multi-user.target
+Alias=oaos-security.service

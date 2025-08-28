@@ -1,0 +1,11 @@
+prefix=@CMAKE_INSTALL_PREFIX@
+exec_prefix=${prefix}
+libdir=${prefix}/lib
+includedir=${prefix}/include
+
+Name: OAOS microG Services
+Description: Open-source Google Play Services replacement for OAOS
+Version: @PROJECT_VERSION@
+Requires:
+Libs: -L${libdir} -loaos_microg -lpthread
+Cflags: -I${includedir}

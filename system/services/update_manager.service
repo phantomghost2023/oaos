@@ -1,0 +1,37 @@
+[Unit]
+Description=Open Android OS Update Manager
+Documentation=man:update_manager(8)
+After=network-online.target local-fs.target
+Wants=network-online.target
+Before=multi-user.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/update_manager
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=10
+User=root
+Group=root
+
+# Security settings
+NoNewPrivileges=false
+PrivateTmp=true
+ProtectSystem=false
+ProtectHome=true
+ReadWritePaths=/var/run/oaos /var/lib/oaos /var/cache/oaos /etc/oaos /boot
+CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_SETUID CAP_SETGID CAP_SYS_ADMIN CAP_SYS_BOOT CAP_MKNOD
+
+# Resource limits
+LimitNOFILE=65536
+LimitNPROC=4096
+MemoryMax=1G
+
+# Environment
+Environment=OAOS_UPDATE_CONFIG=/etc/oaos/update/update.conf
+Environment=OAOS_UPDATE_CACHE=/var/cache/oaos/updates
+Environment=OAOS_SNAPSHOT_DIR=/var/lib/oaos/snapshots
+
+[Install]
+WantedBy=multi-user.target
+Alias=oaos-update.service

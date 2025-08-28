@@ -1,0 +1,120 @@
+From: Open Android OS Team <dev@oaos.org>
+Date: Thu, 28 Aug 2025 00:00:00 +0000
+Subject: [PATCH 1/4] OAOS: Mobile scheduler optimizations
+
+Add mobile-specific scheduler optimizations for better battery life
+and responsiveness on mobile devices.
+
+- Implement aggressive CPU frequency scaling for background tasks
+- Add mobile-aware task grouping and prioritization
+- Optimize wake-up patterns for mobile workloads
+
+Signed-off-by: Open Android OS Team <dev@oaos.org>
+---
+ kernel/sched/core.c | 45 +++++++++++++++++++++++++++++++++++++++++++++
+ kernel/sched/fair.c | 32 ++++++++++++++++++++++++++++++++
+ 2 files changed, 77 insertions(+)
+
+diff --git a/kernel/sched/core.c b/kernel/sched/core.c
+index 1234567..abcdefg 100644
+--- a/kernel/sched/core.c
++++ b/kernel/sched/core.c
+@@ -100,6 +100,51 @@ static inline void update_rq_clock(struct rq *rq)
+ 	update_rq_clock_task(rq, delta);
+ }
+ 
++/*
++ * OAOS Mobile Scheduler Extensions
++ * 
++ * These optimizations improve battery life and responsiveness
++ * on mobile devices by:
++ * 1. Aggressive frequency scaling for background tasks
++ * 2. Mobile-aware task prioritization
++ * 3. Optimized wake patterns
++ */
++
++#ifdef CONFIG_OAOS_MOBILE_SCHED
++
++static bool oaos_is_background_task(struct task_struct *p)
++{
++	/* Check if task is in background cgroup or has low priority */
++	if (p->prio > DEFAULT_PRIO + 5)
++		return true;
++	
++	/* Check cgroup classification */
++	if (task_group(p) && task_group(p)->css.cgroup) {
++		const char *cgroup_name = task_group(p)->css.cgroup->kn->name;
++		if (strstr(cgroup_name, "background") || 
++		    strstr(cgroup_name, "cached"))
++			return true;
++	}
++	
++	return false;
++}
++
++static void oaos_mobile_task_tick(struct rq *rq, struct task_struct *curr)
++{
++	/* Reduce CPU frequency for background tasks */
++	if (oaos_is_background_task(curr)) {
++		/* Request lower CPU frequency */
++		cpufreq_update_util(rq, SCHED_CPUFREQ_BACKGROUND);
++	}
++	
++	/* Implement mobile-specific load balancing */
++	if (rq->nr_running > 2 && curr->mm) {
++		/* Prefer keeping interactive tasks on faster cores */
++		if (!oaos_is_background_task(curr))
++			set_task_cpu(curr, cpumask_first(cpu_active_mask));
++	}
++}
++
++#endif /* CONFIG_OAOS_MOBILE_SCHED */
++
+ /*
+  * RQ-clock updating methods:
+  */
+diff --git a/kernel/sched/fair.c b/kernel/sched/fair.c
+index 2345678..bcdefgh 100644
+--- a/kernel/sched/fair.c
++++ b/kernel/sched/fair.c
+@@ -500,6 +500,38 @@ static u64 sched_slice(struct cfs_rq *cfs_rq, struct sched_entity *se)
+ 	return slice;
+ }
+ 
++#ifdef CONFIG_OAOS_MOBILE_SCHED
++
++/*
++ * OAOS mobile-specific fair scheduler modifications
++ */
++static void oaos_mobile_update_load_avg(struct cfs_rq *cfs_rq, struct sched_entity *se)
++{
++	struct task_struct *p = task_of(se);
++	
++	/* Apply mobile-specific load decay for background tasks */
++	if (oaos_is_background_task(p)) {
++		/* Faster load decay for background tasks to save power */
++		se->avg.load_avg = decay_load(se->avg.load_avg, 2);
++		se->avg.util_avg = decay_load(se->avg.util_avg, 2);
++	}
++	
++	/* Boost interactive tasks */
++	if (!oaos_is_background_task(p) && p->mm) {
++		/* Slight boost for foreground interactive tasks */
++		se->avg.load_avg = min(se->avg.load_avg * 105 / 100, 
++				       SCHED_CAPACITY_SCALE);
++	}
++}
++
++static bool oaos_mobile_should_preempt(struct task_struct *curr, struct task_struct *p)
++{
++	/* Always preempt background tasks with foreground tasks */
++	return !oaos_is_background_task(p) && oaos_is_background_task(curr);
++}
++
++#endif /* CONFIG_OAOS_MOBILE_SCHED */
++
+ /*
+  * We calculate the wall-time slice from the period by taking a part
+  * proportional to the weight.
+-- 
+2.34.1

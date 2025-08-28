@@ -1,0 +1,88 @@
+# Open Android OS Kernel Configuration Options
+
+menuconfig OAOS
+	bool "Open Android OS Extensions"
+	default y
+	help
+	  Enable Open Android OS specific kernel extensions and optimizations.
+	  These features provide enhanced security, power management, and
+	  mobile-specific optimizations while maintaining Android compatibility.
+
+if OAOS
+
+config OAOS_MOBILE_SCHED
+	bool "Mobile scheduler optimizations"
+	depends on OAOS
+	default y
+	help
+	  Enable mobile-specific scheduler optimizations including:
+	  - Aggressive CPU frequency scaling for background tasks
+	  - Mobile-aware task grouping and prioritization
+	  - Optimized wake-up patterns for mobile workloads
+	  
+	  This improves battery life and responsiveness on mobile devices.
+
+config OAOS_ENHANCED_KASLR
+	bool "Enhanced KASLR with mobile entropy sources"
+	depends on OAOS && RANDOMIZE_BASE
+	default y
+	help
+	  Enhance Kernel Address Space Layout Randomization (KASLR) with
+	  mobile-specific entropy sources including:
+	  - ARM64 system counter
+	  - CPU identification registers
+	  - Memory layout information
+	  
+	  This provides additional security against kernel exploits.
+
+config OAOS_ENHANCED_SECURITY
+	bool "Enhanced security features"
+	depends on OAOS
+	default y
+	help
+	  Enable enhanced security features for mobile devices:
+	  - Improved stack protection
+	  - Enhanced W^X enforcement
+	  - Additional exploit mitigations
+	  - Secure process initialization
+	  
+	  These features provide defense-in-depth against security threats.
+
+config OAOS_POWER_OPTIMIZATION
+	bool "Power management optimizations"
+	depends on OAOS && PM
+	default y
+	help
+	  Enable aggressive power management optimizations:
+	  - Battery-aware CPU frequency scaling
+	  - Enhanced suspend/resume handling
+	  - Power-aware scheduling decisions
+	  - Dynamic voltage and frequency scaling improvements
+	  
+	  These optimizations significantly improve battery life.
+
+config OAOS_ANDROID_COMPAT
+	bool "Android compatibility enhancements"
+	depends on OAOS && ANDROID
+	default y
+	help
+	  Enhance Android compatibility while maintaining security:
+	  - Improved Binder IPC performance and security
+	  - Enhanced ashmem with better memory management
+	  - Additional Android-specific syscalls
+	  - Compatibility layer hooks for Android Runtime
+	  
+	  Required for running Android applications.
+
+config OAOS_DEBUG
+	bool "Open Android OS debugging features"
+	depends on OAOS && DEBUG_KERNEL
+	default n
+	help
+	  Enable debugging features for Open Android OS extensions.
+	  This includes additional logging, statistics, and debugging
+	  interfaces for OAOS-specific features.
+	  
+	  Only enable for development and debugging.
+
+endif # OAOS

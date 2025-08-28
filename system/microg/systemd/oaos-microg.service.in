@@ -1,0 +1,49 @@
+[Unit]
+Description=OAOS microG Services
+Documentation=man:oaos-microg(8)
+After=network.target
+Wants=network.target
+
+[Service]
+Type=notify
+ExecStart=@CMAKE_INSTALL_PREFIX@/bin/microg_daemon
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=5
+User=microg
+Group=microg
+
+# Security settings
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+# Runtime directory
+RuntimeDirectory=oaos
+RuntimeDirectoryMode=0755
+
+# Configuration directory
+ConfigurationDirectory=oaos
+ConfigurationDirectoryMode=0755
+
+# State directory
+StateDirectory=oaos-microg
+StateDirectoryMode=0700
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=oaos-microg
+
+[Install]
+WantedBy=multi-user.target

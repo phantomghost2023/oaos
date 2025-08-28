@@ -1,0 +1,30 @@
+{
+  "name": "Default OAOS Theme",
+  "colors": {
+    "primary": "#BB86FC",
+    "primary_dark": "#1976D2",
+    "accent": "#E91E63",
+    "background": "#121212",
+    "surface": "#1E1E1E",
+    "text_primary": "#212121",
+    "text_secondary": "#757575",
+    "divider": "#BDBDBD"
+  },
+  "fonts": {
+    "primary": "Roboto",
+    "secondary": "Roboto Light",
+    "monospace": "Roboto Mono"
+  },
+  "layout": {
+    "launcher_columns": 4,
+    "launcher_rows": 4,
+    "icon_size": 64,
+    "padding": 28,
+    "corner_radius": 8
+  },
+  "animations": {
+    "duration": 250,
+    "easing": "ease-out",
+    "enabled": true
+  }
+}

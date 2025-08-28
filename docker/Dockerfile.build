@@ -1,0 +1,35 @@
+FROM ubuntu:22.04
+
+# Install build dependencies
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    cmake \
+    ninja-build \
+    git \
+    wget \
+    curl \
+    python3 \
+    python3-pip \
+    flex \
+    bison \
+    libssl-dev \
+    libelf-dev \
+    bc \
+    kmod \
+    cpio \
+    rsync \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install cross-compilation toolchain
+RUN wget -O - https://developer.arm.com/-/media/Files/downloads/gnu/11.2-2022.02/binrel/gcc-arm-11.2-2022.02-x86_64-aarch64-none-linux-gnu.tar.xz | tar -xJ -C /opt/
+ENV PATH="/opt/gcc-arm-11.2-2022.02-x86_64-aarch64-none-linux-gnu/bin:${PATH}"
+
+# Set up build environment
+WORKDIR /workspace
+ENV CROSS_COMPILE=aarch64-none-linux-gnu-
+
+# Copy build scripts
+COPY scripts/ /workspace/scripts/
+RUN chmod +x /workspace/scripts/*.sh
+
+CMD ["/bin/bash"]
